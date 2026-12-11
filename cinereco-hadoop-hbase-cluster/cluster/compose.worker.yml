@@ -1,0 +1,41 @@
+# ============ MACHINES WORKER (worker1, worker2, worker3) ============
+# Le MÊME fichier sert sur les 3 workers. Le nom du nœud = le hostname de la machine.
+# Contient : DataNode (stockage HDFS) + NodeManager (calcul YARN).
+# Démarrer APRÈS le master.
+#
+#   docker compose -f compose.worker.yml up -d
+
+name: hadoop-worker
+
+x-conf: &conf
+  - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+  - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+  - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+  - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+
+x-hadoop: &hadoop
+  image: apache/hadoop:3.4.1
+  user: root
+  restart: unless-stopped
+  network_mode: host
+
+services:
+  datanode:
+    <<: *hadoop
+    container_name: datanode
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - datanode:/hadoop/dfs/data
+    command: hdfs datanode
+
+  nodemanager:
+    <<: *hadoop
+    container_name: nodemanager
+    volumes: *conf
+    command: yarn nodemanager
+
+volumes:
+  datanode:

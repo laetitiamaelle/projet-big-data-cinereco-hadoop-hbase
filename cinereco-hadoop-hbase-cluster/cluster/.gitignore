@@ -1,0 +1,7 @@
+# Données MovieLens : jamais dans Git (on indique seulement leur source dans le rapport)
+workspace/data/
+*.csv
+*.zip
+*.tar
+# Compilation Maven
+target/

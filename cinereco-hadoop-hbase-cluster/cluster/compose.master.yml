@@ -1,0 +1,70 @@
+# ============ MACHINE MASTER (celle du NameNode) ============
+# Contient : NameNode, ResourceManager, HistoryServer + conteneur "client".
+# Prérequis : Linux (ou VM Linux en réseau "bridge"), hostname de la machine = master.
+# Les conteneurs utilisent le réseau de la machine (network_mode: host) :
+# aucun port à publier, les autres machines joignent directement master:9000, master:8088...
+#
+#   docker compose -f compose.master.yml up -d
+#   docker exec -it client bash
+
+name: hadoop-master
+
+x-conf: &conf
+  - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+  - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+  - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+  - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+
+x-hadoop: &hadoop
+  image: apache/hadoop:3.4.1
+  user: root
+  restart: unless-stopped
+  network_mode: host
+
+services:
+  namenode:
+    <<: *hadoop
+    container_name: namenode
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - namenode:/hadoop/dfs/name
+    # Formatage uniquement au premier démarrage
+    command: >
+      bash -c "
+      if [ ! -f /hadoop/dfs/name/current/VERSION ]; then
+        echo 'Formatage du NameNode...';
+        hdfs namenode -format -force -nonInteractive;
+      fi;
+      exec hdfs namenode
+      "
+
+  resourcemanager:
+    <<: *hadoop
+    container_name: resourcemanager
+    volumes: *conf
+    command: yarn resourcemanager
+
+  historyserver:
+    <<: *hadoop
+    container_name: historyserver
+    volumes: *conf
+    command: mapred historyserver
+
+  # Poste client : on y tape hdfs / yarn / hadoop jar. ./workspace est visible dans /workspace.
+  client:
+    <<: *hadoop
+    container_name: client
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./workspace:/workspace
+    working_dir: /workspace
+    command: sleep infinity
+
+volumes:
+  namenode:
