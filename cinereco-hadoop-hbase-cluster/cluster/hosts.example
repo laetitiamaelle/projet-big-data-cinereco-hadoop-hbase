@@ -1,8 +1,7 @@
 # À AJOUTER dans /etc/hosts d'Ubuntu (WSL) de CHAQUE machine (master, workers, et ceux qui codent).
 # Remplacez par les vraies IP de vos PC Windows (commande Windows : ipconfig, ligne "Adresse IPv4").
 # Ajouter un worker = ajouter une ligne ici (sur tous les PC) ; rien à changer dans les fichiers compose.
-127.0.0.1      localhost
-192.168.1.10   master
-192.168.1.11   worker1
-192.168.1.12   worker2
-192.168.1.13   worker3
+127.0.0.1        localhost
+192.168.72.10    master
+192.168.72.205   worker1-maelle
+192.168.72.31    worker2-yann
