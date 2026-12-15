@@ -1,0 +1,14 @@
+# ================= SERVICE HBASE =================
+# À lancer après le master Hadoop (network_mode: host comme compose.master.yml)
+# docker compose -f compose.hbase.yml up -d
+# docker exec -it hbase hbase shell
+
+services:
+  hbase:
+    image: apache/hbase:2.6.0
+    container_name: hbase
+    hostname: master
+    user: root
+    restart: unless-stopped
+    network_mode: host
+    command: ["/bin/sh", "-c", "/opt/hbase/bin/start-hbase.sh && tail -f /dev/null"]
