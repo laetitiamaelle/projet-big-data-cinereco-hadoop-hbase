@@ -5,7 +5,7 @@
 
 services:
   hbase:
-    image: apache/hbase
+    image: hbase:2.6.3
     container_name: hbase
     hostname: master
     user: root

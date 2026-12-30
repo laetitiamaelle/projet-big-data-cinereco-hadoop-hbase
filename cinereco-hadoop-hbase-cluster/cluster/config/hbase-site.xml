@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- HBase distribué : HMaster sur master + RegionServers sur les workers -->
+    <property>
+        <name>hbase.cluster.distributed</name>
+        <value>true</value>
+    </property>
+
+    <!-- Les données HBase sont stockées dans HDFS sur master -->
+    <property>
+        <name>hbase.rootdir</name>
+        <value>hdfs://master:9000/hbase</value>
+    </property>
+
+    <!-- ZooKeeper est lancé par le conteneur HBase master -->
+    <property>
+        <name>hbase.zookeeper.quorum</name>
+        <value>master</value>
+    </property>
+    <property>
+        <name>hbase.zookeeper.property.dataDir</name>
+        <value>/data/zookeeper</value>
+    </property>
+
+    <!-- Évite les problèmes de reverse DNS entre conteneurs -->
+    <property>
+        <name>hbase.regionserver.hostname.disable.master.reversedns</name>
+        <value>true</value>
+    </property>
+
+    <!-- Sécurité si HDFS ne signale pas la capacité hsync à HBase -->
+    <property>
+        <name>hbase.unsafe.stream.capability.enforce</name>
+        <value>false</value>
+    </property>
+</configuration>

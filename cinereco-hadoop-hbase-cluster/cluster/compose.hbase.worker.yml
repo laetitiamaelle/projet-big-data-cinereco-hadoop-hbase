@@ -1,0 +1,30 @@
+# ============ HBASE WORKER (worker1, worker2, worker3...) ============
+# Le MÊME fichier sert sur tous les workers.
+# Contient : HRegionServer
+# À lancer APRÈS le master HBase :
+#
+#   docker compose -f compose.hbase.worker.yml up -d
+#   docker logs -f hbase-regionserver
+#
+# Prérequis : image hbase:2.6.3 présente sur la machine.
+
+name: hbase-worker
+
+services:
+  hbase-regionserver:
+    image: hbase:2.6.3
+    container_name: hbase-regionserver
+    user: root
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./config/hbase-site.xml:/opt/hbase/conf/hbase-site.xml:ro
+      - hbase-worker-data:/data
+    command: >
+      bash -c "
+      /opt/hbase/bin/hbase-daemon.sh start regionserver &&
+      tail -f /dev/null
+      "
+
+volumes:
+  hbase-worker-data:

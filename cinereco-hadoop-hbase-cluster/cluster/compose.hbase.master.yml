@@ -1,0 +1,31 @@
+# ============ HBASE MASTER (machine master uniquement) ============
+# Contient : ZooKeeper + HMaster
+# À lancer APRÈS Hadoop (master + workers) :
+#
+#   docker compose -f compose.hbase.master.yml up -d
+#   docker logs -f hbase-master
+#
+# Prérequis : image hbase:2.6.3 présente sur la machine.
+
+name: hbase-master
+
+services:
+  hbase-master:
+    image: hbase:2.6.3
+    container_name: hbase-master
+    hostname: master
+    user: root
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./config/hbase-site.xml:/opt/hbase/conf/hbase-site.xml:ro
+      - hbase-master-data:/data
+    command: >
+      bash -c "
+      /opt/hbase/bin/hbase-daemon.sh start zookeeper &&
+      /opt/hbase/bin/hbase-daemon.sh start master &&
+      tail -f /dev/null
+      "
+
+volumes:
+  hbase-master-data:
